@@ -141,6 +141,10 @@ Once the server is running, you can call the API to generate the access report.
 ]
 ```
 
+### Swagger UI (Interactive API Documentation)
+* **Endpoint**: `http://localhost:8080/swagger-ui/index.html`
+* **Description**: You can access this URL in your browser once the server is running to view interactive API schemas and test the endpoints directly.
+
 ---
 
 ## 4. Assumptions & Design Decisions
