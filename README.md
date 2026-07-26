@@ -9,6 +9,7 @@ This is a Spring Boot service that connects to GitHub, fetches repositories for 
 You can configure authentication in one of two ways:
 
 ### Option A: Edit `application.properties` directly (Easiest)
+
 Open `src/main/resources/application.properties` and replace the values directly:
 
 ```properties
@@ -17,6 +18,7 @@ github.token=github_pat_your_token_here
 ```
 
 ### Option B: Use Environment Variables
+
 If you prefer not to commit secrets to the file, keep the placeholders:
 
 ```properties
@@ -27,18 +29,21 @@ github.token=${GITHUB_TOKEN}
 And set the variables in your terminal before running:
 
 **On Windows (Command Prompt):**
+
 ```cmd
 set GITHUB_ORG=your-organization-name
 set GITHUB_TOKEN=github_pat_your_token_here
 ```
 
 **On Windows (PowerShell):**
+
 ```powershell
 $env:GITHUB_ORG="your-organization-name"
 $env:GITHUB_TOKEN="github_pat_your_token_here"
 ```
 
 **On Linux/macOS:**
+
 ```bash
 export GITHUB_ORG="your-organization-name"
 export GITHUB_TOKEN="github_pat_your_token_here"
@@ -51,14 +56,17 @@ export GITHUB_TOKEN="github_pat_your_token_here"
 You can compile and run the project using the provided Maven wrapper (`mvnw`).
 
 ### Prerequisites
-* JDK 21 or higher installed.
+
+- JDK 21 or higher installed.
 
 ### Steps to Run
+
 1. Open your terminal.
 2. Set the environment variables (see section above).
 3. Run the commands for your operating system:
 
 **On Windows (Command Prompt):**
+
 ```cmd
 # Package the project
 mvnw clean package
@@ -68,6 +76,7 @@ mvnw spring-boot:run
 ```
 
 **On Windows (PowerShell):**
+
 ```powershell
 # Package the project
 .\mvnw clean package
@@ -77,6 +86,7 @@ mvnw spring-boot:run
 ```
 
 **On Linux/macOS:**
+
 ```bash
 # Package the project
 ./mvnw clean package
@@ -94,14 +104,16 @@ The application will start running on port `8080` (http://localhost:8080).
 Once the server is running, you can call the API to generate the access report.
 
 ### Generate Access Report
-* **Endpoint**: `GET http://localhost:8080/api/v1/report`
-* **Optional Query Parameter**: `org` (e.g. `?org=another-org`) - overrides the default organization.
-* **Curl Command**:
+
+- **Endpoint**: `GET http://localhost:8080/api/report`
+- **Optional Query Parameter**: `org` (e.g. `?org=another-org`) - overrides the default organization.
+- **Curl Command**:
   ```bash
-  curl -X GET "http://localhost:8080/api/v1/report"
+  curl -X GET "http://localhost:8080/api/report"
   ```
 
 ### Example Response
+
 ```json
 [
   {
@@ -133,7 +145,7 @@ Once the server is running, you can call the API to generate the access report.
 
 ## 4. Assumptions & Design Decisions
 
-* **Virtual Threads for Scale**: Used Java 21 virtual threads (`Executors.newVirtualThreadPerTaskExecutor()`) to fetch collaborators for repositories in parallel. This avoids blocking standard thread pools and keeps response times fast when dealing with 100+ repositories.
-* **Full Pagination Support**: GitHub API limits responses to 30 items by default. I added pagination loops (`per_page=100`) to ensure all repos and collaborators are fetched correctly for larger organizations (100+ repos, 1000+ users).
-* **Fault Isolation**: If fetching collaborators fails for one repository (e.g., due to permission or networking issues), the service catches the error and proceeds with the remaining repositories instead of failing the entire report.
-* **Permission Mapping**: Simplified the standard GitHub permissions down to three main types: `ADMIN`, `WRITE`, and `READ` (where `ADMIN` > `WRITE` > `READ`).
+- **Virtual Threads for Scale**: Used Java 21 virtual threads (`Executors.newVirtualThreadPerTaskExecutor()`) to fetch collaborators for repositories in parallel. This avoids blocking standard thread pools and keeps response times fast when dealing with 100+ repositories.
+- **Full Pagination Support**: GitHub API limits responses to 30 items by default. I added pagination loops (`per_page=100`) to ensure all repos and collaborators are fetched correctly for larger organizations (100+ repos, 1000+ users).
+- **Fault Isolation**: If fetching collaborators fails for one repository (e.g., due to permission or networking issues), the service catches the error and proceeds with the remaining repositories instead of failing the entire report.
+- **Permission Mapping**: Simplified the standard GitHub permissions down to three main types: `ADMIN`, `WRITE`, and `READ` (where `ADMIN` > `WRITE` > `READ`).
